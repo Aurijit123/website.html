@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <style>
+    body{
+        font-family:Arial ;
+        margin: 0;
+        background: #f4f4f4;
+    }
+    header{
+        background: #111;
+        color: white;
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    nav a{
+        color: white;
+        margin: 0 10px;
+        text-decoration: none;
+    }
+    .hero{
+        background:linear-gradient(to right,#2193b0,#6dd5ed);
+        color: white;
+        padding: 40px;
+        text-align: center;
+    }
+    .controls{
+        text-align:center ;
+        padding:20px ;
+        background: white;
+    }
+    .products{
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 20px;
+    }
+    .card{
+        background: white ;
+        width: 220px;
+        margin:15px ;
+        padding:15px ;
+        border-radius:10px ;
+        text-shadow:0 4px 10px rgba(0,0,0,0.2) ;
+        text-align: center;
+    }
+    </style>
+
+</head>
+
+<body>
+<header>
+    <h2>💻Smart Hardware</h2>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">Laptops</a>
+        <a href="#">Mobiles</a>
+        <a href="#">Accessories</a>
+        <a href="#">Contact</a>
+    </nav>
+    <div class="hero">
+        <h1>Best Laptop & Mobile Hardware Store</h1>
+        <p>Find the best devices with custom configuration</p>
+    </div>
+    <div class="controls"> 
+        <input type="text" id="search" placeholder="Search product..." onkeyup="filterProducts()"> 
+        <select id="category" onchange="filterProducts()">
+            <option value="all">All</option>
+            <option value="laptop">Laptop</option>
+            <option value="mobile">Mobile</option>
+            <option value="accessory">Accessory</option>
+            <option value="component">PC Components</option>
+        </select>
+        <br>
+        Price:৳0 -<span id="priceValue">200000</span>
+        <br>
+        <input type="range" min="1000" max="200000" value="200000" id="priceSlider" oninput="updatePrice()">
+    </div>
+
+    <h2 class="section-title">Featured Products</h2>
+    <div id="products" class="products"></div>
+    <h2 style="text-align: center;">🛒Cart Total:৳ <span id="total">0</span></h2>
+    <footer>
+        <p>©Smart Hardware Store</p>
+        <p>Dhaka,Bangladesh</p>
+        <p>Email:support@smarthardware.com</p>
+    </footer>
+</header>
+    <script>
+     const data=[
+
+     {name:"Dell XPS 13", price:150000,type:"laptop",img:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s"},
+     
+    { name: "HP Pavilion", price: 90000, type: "laptop", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" },
+
+    { name: "MacBook Air M2", price: 180000, type: "laptop", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" },
+
+    { name: "iPhone 15", price: 140000, type: "laptop", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" },
+
+     { name: "Samsung S24", price: 120000, type: "mobile", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" },
+
+     { name: "Xiaomi 13", price: 60000, type: "mobile", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" },
+
+     { name: "Wireless Mouse", price: 1500, type: "accessory", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" },
+
+     { name: "Mechanical Keyboard", price: 5000, type: "accessory", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" },
+
+     { name: "Laptop Cooling Pad", price: 2000, type: "accessory", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" },
+
+     { name: "RTX 4060 GPU", price: 55000, type: "component", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" },
+
+     { name: "16GB DDR5 RAM", price: 8000, type: "component", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" },
+
+     { name: "1TB SSD NVMe", price: 10000, type: "component", img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVgspqsQV-ZI9L5TOrYkkGwPDFdrw7MMgS_w&s" }
+
+     ];
+let cartTotal=0;
+function loadProducts(list){
+products.innerHTML="";
+list.forEach(p=>{
+products.innerHTML+=`
+<div class="card">
+<img src="$(p.img)">
+<h3>(p.name)</h3>
+<p>৳(p.price)</p>
+<button onclick="configure('${p.name}')">Configure</button>
+<button onclick="addToCart(${p.price})">Add to Cart</button>
+</div>
+`;
+});
+}
+loadProducts(data);
+function filterProducts(){
+    const search=document.getElementById("search").value.toLowerCase();
+    const category= document.getElementById("category").value;
+    const maxPrice = document.getElementById("priceslider").value;
+    let filtered=data.filter(p=>
+    p.name.toLowerCase().includes(search)
+    &&(category==="all"||p.type===cateegory)
+    &&p.pice<=maxPrice
+    );
+    loadProducts(filtered);
+}
+function updateprice(){
+    priceValue.innerText=priceSlider.value;
+    filteredProducts();
+}
+function addToCart(price){
+    cartTotal += price;
+    total.innerText = cartTotal;
+}
+function configure(product){
+    const ram=prompt("Select RAM(8Gb/16GB/32GB)");
+    const storage = prompt("Select Storage(256Gb/512GB/1TB)");
+    const gpu= prompt("GPU(Integrated/RTX 3050/RTX 4060)");
+    alert(product+"ocnfigured with:\nRAM:"+ram+"\nStorage");
+}
+
+     
+</script>
+</body>
+</html>
